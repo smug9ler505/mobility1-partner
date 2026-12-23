@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "Mobility 1 Partner",
+    "slug": "mobility1-partner",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#FFF9E1"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "az.amak.mobility1.partner",
+      "buildNumber": "1"
+    },
+    "android": {
+      "package": "az.amak.mobility1.partner",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#FFF9E1"
+      },
+      "versionCode": 1
+    },
+    "web": {
+      "favicon": "./assets/icon.png"
+    },
+    "scheme": "mobility1partner"
+  }
+}
