@@ -25,6 +25,16 @@ With no `.env`, the app runs in **demo mode**: choose "Try as a service shop" or
 
 To use the real server, copy `.env.example` to `.env`, set `EXPO_PUBLIC_API_URL`, and restart with `npx expo start --clear`. Sign in with a phone number that AMAK added as a partner owner (Admin → Partners → New partner) or that an owner added in Team.
 
+**Test partners (development):** after the backend's `npm run db:seed`, these owners sign in with code **1234** and no WhatsApp message is sent. The sign-in screen lists them, so you can tap one to fill in the number.
+
+| Partner | Type | Number |
+|---|---|---|
+| LubeExpress | oil change shop | 50 111 01 01 |
+| Usta Garage | mechanic shop | 50 111 01 02 |
+| Shine Car Spa | car wash | 50 111 01 03 |
+| Baku Tow Service | tow (go on duty to get offers) | 50 111 01 04 |
+| SafeRide Drivers | designated driver (go on duty) | 50 111 01 05 |
+
 ## Still to do
 
 - **Location on phones:** `npx expo install expo-location` and use it in `currentPosition()` (`src/store.js`). The web version already uses the browser's location. Tracking while the app is in the background also needs `expo-location`'s background mode.
