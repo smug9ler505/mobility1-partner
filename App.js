@@ -17,9 +17,10 @@ import DutyScreen from './src/screens/DutyScreen';
 import ShopScreen from './src/screens/ShopScreen';
 import EarningsScreen from './src/screens/EarningsScreen';
 import TeamScreen from './src/screens/TeamScreen';
+import EmailLoginScreen from './src/screens/EmailLoginScreen';
 import MoreScreen from './src/screens/MoreScreen';
 
-const STACK_SCREENS = { Job: JobScreen, Earnings: EarningsScreen, Team: TeamScreen };
+const STACK_SCREENS = { Job: JobScreen, Earnings: EarningsScreen, Team: TeamScreen, EmailLogin: EmailLoginScreen };
 
 // Tabs depend on the kind of partner: shops run a schedule, tow and driver companies go on duty.
 function tabsFor(partner, staff) {

@@ -13,6 +13,7 @@ export default function MoreScreen({ nav }) {
   const items = [
     ...(manager ? [{ icon: 'cash-multiple', label: 'Earnings', onPress: () => nav.push('Earnings') }] : []),
     ...(manager ? [{ icon: 'account-group-outline', label: 'Team', onPress: () => nav.push('Team') }] : []),
+    { icon: 'email-lock-outline', label: 'Email sign-in', onPress: () => nav.push('EmailLogin') },
     { icon: 'headset', label: 'AMAK partner support', value: '*1111', onPress: () => Linking.openURL('tel:*1111') },
     { icon: 'information-outline', label: 'About', value: `Partner app v0.1${live ? '' : ' · demo'}` },
   ];
@@ -62,7 +63,7 @@ export default function MoreScreen({ nav }) {
       <Pressable
         style={styles.logout}
         onPress={() =>
-          confirmDialog('Log out?', staff?.onDuty ? 'You’ll go off duty and stop receiving job offers.' : 'You can log in again with your phone number.', 'Log out', logout)
+          confirmDialog('Log out?', staff?.onDuty ? 'You’ll go off duty and stop receiving job offers.' : 'You can log in again with your phone number or email.', 'Log out', logout)
         }
       >
         <Icon name="logout" size={20} color={colors.red} />

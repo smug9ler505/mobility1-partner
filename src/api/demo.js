@@ -92,6 +92,9 @@ function makeOffer() {
 }
 
 /** Handles one API request in demo mode. */
+// Demo email sign-in, set up under More → Email sign-in (kept until the app reloads).
+let demoLogin = { email: null, password: null };
+
 export async function demoRequest(method, path, body = {}) {
   await new Promise((r) => setTimeout(r, 150)); // feels like a network call
   const s = S();
@@ -109,6 +112,17 @@ export async function demoRequest(method, path, body = {}) {
   if (route === '/auth/code') return { phone: body.phone, expiresInSeconds: 300, channel: 'demo' };
   if (route === '/auth/verify') return { accessToken: 'demo', refreshToken: 'demo-refresh', user: { id: 'u1', phone: body.phone, name: 'Elvin Məmmədov', roles: ['customer', 'partner_owner'], isNew: false } };
   if (route === '/auth/logout' || route === '/auth/refresh') return { ok: true };
+  if (route === '/auth/login') {
+    if (!demoLogin.email || body.email.trim().toLowerCase() !== demoLogin.email || body.password !== demoLogin.password) throw new DemoError('Wrong email or password', 401);
+    return { accessToken: 'demo', refreshToken: 'demo-refresh', user: { id: 'u1', phone: '+994501234567', name: 'Elvin Məmmədov', roles: ['customer', 'partner_owner'], isNew: false } };
+  }
+  if (route === '/me' && method === 'GET') return { id: 'u1', phone: '+994501234567', name: 'Elvin Məmmədov', loginEmail: demoLogin.email, hasPassword: !!demoLogin.password };
+  if (route === '/me/login' && method === 'PUT') {
+    if (demoLogin.password && !body.phoneCode && body.currentPassword !== demoLogin.password) throw new DemoError('Your current password is wrong', 400);
+    if (!body.password || body.password.length < 8) throw new DemoError('Use at least 8 characters for the password', 400);
+    demoLogin = { email: body.email.trim().toLowerCase(), password: body.password };
+    return { loginEmail: demoLogin.email, hasPassword: true };
+  }
   if (route === '/me/devices') return { ok: true };
 
   if (route === '/partner/me') return { staff: s.me, partner: { ...s.partner, locations: [s.location] } };
