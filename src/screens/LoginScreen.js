@@ -6,6 +6,19 @@ import { Button, Logo, TextField, notify } from '../components';
 import { colors, radius } from '../theme';
 import { useApp } from '../store';
 
+// Seeded test partners (backend prisma/seed.ts). In development the backend accepts code 1234 for
+// these numbers without sending WhatsApp. Shown only in development builds.
+const TEST_CODE = '1234';
+const TEST_PARTNERS = [
+  ['LubeExpress', '50 111 01 01'],
+  ['Usta Garage', '50 111 01 02'],
+  ['Shine Car Spa', '50 111 01 03'],
+  ['Baku Tow', '50 111 01 04'],
+  ['SafeRide', '50 111 01 05'],
+];
+const digits = (p) => p.replace(/\D/g, '');
+const isTestPhone = (p) => TEST_PARTNERS.some(([, n]) => digits(n) === digits(p));
+
 export default function LoginScreen() {
   const insets = useSafeAreaInsets();
   const { live, requestCode, verifyCode, setDemoKind } = useApp();
@@ -73,6 +86,18 @@ export default function LoginScreen() {
             />
           </View>
           <Button title={busy ? 'Sending…' : 'Send code on WhatsApp'} icon="whatsapp" onPress={sendCode} disabled={busy || phone.replace(/\D/g, '').length < 9} />
+          {__DEV__ && (
+            <View style={styles.testBox}>
+              <Text style={styles.testTitle}>Test partners · code {TEST_CODE}</Text>
+              <View style={styles.testRow}>
+                {TEST_PARTNERS.map(([name, number]) => (
+                  <Text key={number} style={styles.testChip} onPress={() => setPhone(number)}>
+                    {name}
+                  </Text>
+                ))}
+              </View>
+            </View>
+          )}
         </View>
       ) : (
         <View>
@@ -89,6 +114,11 @@ export default function LoginScreen() {
               autoFocus
             />
           </View>
+          {__DEV__ && isTestPhone(phone) && (
+            <Text style={[styles.link, { marginTop: 0, marginBottom: 12 }]} onPress={() => setCode(TEST_CODE)}>
+              Test partner: fill in code {TEST_CODE}
+            </Text>
+          )}
           <Button title={busy ? 'Checking…' : 'Sign in'} onPress={verify} disabled={busy || code.length < 4} />
           <Text style={styles.link} onPress={busy ? undefined : () => setStep('phone')}>
             Change number or send again
@@ -102,6 +132,10 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream, paddingHorizontal: 24, justifyContent: 'space-between' },
   hero: { alignItems: 'center' },
+  testBox: { marginTop: 16, alignItems: 'center' },
+  testTitle: { fontSize: 12, fontWeight: '600', color: colors.ink, marginBottom: 8 },
+  testRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6 },
+  testChip: { fontSize: 12, fontWeight: '600', color: colors.black, textDecorationLine: 'underline', paddingHorizontal: 6, paddingVertical: 4 },
   title: { fontSize: 40, fontWeight: '900', fontStyle: 'italic', color: colors.black, marginTop: 16, letterSpacing: -1 },
   kicker: { fontSize: 14, fontWeight: '700', letterSpacing: 6, color: colors.black, marginTop: 2 },
   sub: { fontSize: 15, color: colors.ink, textAlign: 'center', marginTop: 12, lineHeight: 22, maxWidth: 320 },
