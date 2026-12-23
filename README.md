@@ -25,15 +25,17 @@ With no `.env`, the app runs in **demo mode**: choose "Try as a service shop" or
 
 To use the real server, copy `.env.example` to `.env`, set `EXPO_PUBLIC_API_URL`, and restart with `npx expo start --clear`. Sign in with a phone number that AMAK added as a partner owner (Admin → Partners → New partner) or that an owner added in Team.
 
-**Test partners (development):** after the backend's `npm run db:seed`, these owners sign in with code **1234** and no WhatsApp message is sent. The sign-in screen lists them, so you can tap one to fill in the number.
+**Signing in:** by phone (WhatsApp code) or by email and password. Email sign-in is set up in the app under **More → Email sign-in**; if someone forgets their password, they sign in by phone and confirm the change there with a WhatsApp code.
 
-| Partner | Type | Number |
-|---|---|---|
-| LubeExpress | oil change shop | 50 111 01 01 |
-| Usta Garage | mechanic shop | 50 111 01 02 |
-| Shine Car Spa | car wash | 50 111 01 03 |
-| Baku Tow Service | tow (go on duty to get offers) | 50 111 01 04 |
-| SafeRide Drivers | designated driver (go on duty) | 50 111 01 05 |
+**Test partners (development):** after the backend's `npm run db:seed`, these owners sign in by phone with code **1234** (no WhatsApp message is sent) or by email with password **12345678**. The sign-in screen lists them, so you can tap one to fill in the details.
+
+| Partner | Type | Number | Email |
+|---|---|---|---|
+| LubeExpress | oil change shop | 50 111 01 01 | lubeexpress@partner.test |
+| Usta Garage | mechanic shop | 50 111 01 02 | ustagarage@partner.test |
+| Shine Car Spa | car wash | 50 111 01 03 | shine@partner.test |
+| Baku Tow Service | tow (go on duty to get offers) | 50 111 01 04 | bakutow@partner.test |
+| SafeRide Drivers | designated driver (go on duty) | 50 111 01 05 | saferide@partner.test |
 
 ## Still to do
 

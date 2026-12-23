@@ -35,6 +35,26 @@ export function AppProvider({ children }) {
 
   const signedOut = useCallback(() => setSession(null), []);
 
+  // Only people the owner or AMAK added as partner staff can use this app.
+  const startSession = useCallback(
+    async (res, what) => {
+      if (!res.user.roles.some((r) => PARTNER_ROLES.includes(r))) {
+        api.post('/auth/logout', { refreshToken: res.refreshToken }).catch(() => {});
+        const e = new Error(`This ${what} isn’t registered as AMAK partner staff. Ask your shop owner or AMAK to add you.`);
+        e.notPartner = true;
+        throw e;
+      }
+      await auth.save(res);
+      try {
+        await loadMe();
+      } catch (e) {
+        await auth.save(null);
+        throw e;
+      }
+    },
+    [loadMe]
+  );
+
   useEffect(() => {
     auth.onSignedOut(signedOut);
     (async () => {
@@ -59,23 +79,18 @@ export function AppProvider({ children }) {
       lang: language.toLowerCase(),
       setDemoKind,
       requestCode: (phone) => api.post('/auth/code', { phone: toE164(phone) }),
-      // Only people the owner or AMAK added as partner staff can use this app.
-      verifyCode: async (phone, code) => {
-        const res = await api.post('/auth/verify', { phone: toE164(phone), code, deviceName: 'Partner app' });
-        if (!res.user.roles.some((r) => PARTNER_ROLES.includes(r))) {
-          api.post('/auth/logout', { refreshToken: res.refreshToken }).catch(() => {});
-          const e = new Error('This number isn’t registered as AMAK partner staff. Ask your shop owner or AMAK to add you.');
-          e.notPartner = true;
-          throw e;
-        }
-        await auth.save(res);
-        try {
-          await loadMe();
-        } catch (e) {
-          await auth.save(null);
-          throw e;
-        }
+      verifyCode: async (phone, code) =>
+        startSession(await api.post('/auth/verify', { phone: toE164(phone), code, deviceName: 'Partner app' }), 'number'),
+      loginWithEmail: async (email, password) =>
+        startSession(await api.post('/auth/login', { email: email.trim(), password, deviceName: 'Partner app' }), 'account'),
+      // Email sign-in for the signed-in person: { loginEmail, hasPassword } and setting it up or changing it.
+      getEmailLogin: async () => {
+        const me = await api.get('/me');
+        return { loginEmail: me.loginEmail || null, hasPassword: !!me.hasPassword, phone: me.phone };
       },
+      // proof: { currentPassword } or, if forgotten, { phoneCode } from a code sent to the account's own phone.
+      setEmailLogin: (email, password, proof = {}) => api.put('/me/login', { email: email.trim(), password, ...proof }),
+      sendOwnPhoneCode: (phone) => api.post('/auth/code', { phone }),
       refreshMe: loadMe,
       setOnDuty: async (onDuty) => {
         const staff = await api.post('/partner/duty', { onDuty });
@@ -89,7 +104,7 @@ export function AppProvider({ children }) {
         if (refreshToken) api.post('/auth/logout', { refreshToken }).catch(() => {});
       },
     }),
-    [ready, session, language, loadMe, signedOut]
+    [ready, session, language, loadMe, signedOut, startSession]
   );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
